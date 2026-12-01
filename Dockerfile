@@ -7,18 +7,10 @@ FROM $KATSDPDOCKERBASE_REGISTRY/docker-base-gpu-build:install_pinned_ng AS build
 # that just does the encoding we want.
 USER root
 RUN apt-get update && apt-get -y install nasm libx264-dev
-
-
-# Unpin cffi to allow uv to resolve a version with pre-built wheels
-# cffi==1.14.5 does not have a pre-built wheel for Python 3.10 and
-# requires libffi-dev to compile from source. Unpinning allows uv
-# to resolve a newer version that ships a wheel for Python 3.10.
-RUN apt-get update && apt-get install -y --no-install-recommends libffi-dev && apt-get clean
-
 WORKDIR /tmp
-RUN wget --progress=dot:mega https://ffmpeg.org/releases/ffmpeg-4.2.2.tar.bz2
-RUN tar -jxf ffmpeg-4.2.2.tar.bz2
-WORKDIR /tmp/ffmpeg-4.2.2
+RUN wget --progress=dot:mega https://ffmpeg.org/releases/ffmpeg-9.1.tar.bz2
+RUN tar -jxf ffmpeg-9.1.tar.bz2
+WORKDIR /tmp/ffmpeg-9.1
 RUN ./configure --prefix=/usr \
     --enable-gpl --enable-libx264 \
     --disable-autodetect \
