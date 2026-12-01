@@ -4,15 +4,14 @@
 ansicolors
 astropy
 bokeh
-cffi
+cffi==2.1.1
 h5py
 jinja2
 matplotlib
 numba
 numpy
-progress==1.5
-pycparser          # via cffi
-pycuda
+progress==1.6.1
+pycparser==3.11        # via cffi
 python-casacore
 scipy
 

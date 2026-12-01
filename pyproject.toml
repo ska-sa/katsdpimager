@@ -1,2 +1,2 @@
 [build-system]
-requires = ["setuptools", "wheel", "pkgconfig==1.5.1", "katversion", "pybind11==2.6.1", "cffi"]
+requires = ["setuptools", "wheel", "pkgconfig==1.6.0", "katversion", "pybind11==3.1.0", "cffi==2.1.1"]
