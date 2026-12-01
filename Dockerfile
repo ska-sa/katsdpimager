@@ -1,6 +1,6 @@
 ARG KATSDPDOCKERBASE_REGISTRY=harbor.sdp.kat.ac.za/dpp
 
-FROM $KATSDPDOCKERBASE_REGISTRY/docker-base-gpu-build AS build
+FROM $KATSDPDOCKERBASE_REGISTRY/docker-base-gpu-build:install_pinned_ng AS build
 
 # Build ffmpeg from source. The Ubuntu package has all sorts of dependencies
 # (including X11) that we'd rather avoid. We can also build a minimal ffmpeg
@@ -36,32 +36,22 @@ RUN make -j
 RUN make DESTDIR=/tmp/ffmpeg-install install-progs install-data
 USER kat
 
+# Enable Python 3 ve
+ENV PATH="$PATH_PYTHON3" VIRTUAL_ENV="$VIRTUAL_ENV_PYTHON3"
 
-ENV PATH="/home/kat/.local/bin:$PATH_PYTHON3" VIRTUAL_ENV="$VIRTUAL_ENV_PYTHON3"
 # Install dependencies
-RUN mkdir -p /tmp/install/katsdpimager
 COPY --chown=kat:kat requirements.txt /tmp/install/requirements.txt
-# Replace install_pinned.py with uv
-RUN uv pip compile /tmp/install/requirements.txt \
-        -c /home/kat/docker-base/base-requirements.lock \
-        -c /home/kat/docker-base/gpu-requirements.lock \
-        -o /tmp/install/requirements.lock && \
-    uv pip install --no-deps -r /tmp/install/requirements.lock && \
-    uv pip check
-
+RUN install_pinned.py -r /tmp/install/requirements.txt
 
 # Install the current package
 COPY --chown=kat:kat . /tmp/install/katsdpimager
 WORKDIR /tmp/install/katsdpimager
-
-# Remove setup.py clean because uv handles this automatically
 RUN uv pip install --no-deps .[ms,katdal,pipeline] && \
     uv pip check
 
-
 #######################################################################
 
-FROM $KATSDPDOCKERBASE_REGISTRY/docker-base-gpu-runtime
+FROM $KATSDPDOCKERBASE_REGISTRY/docker-base-gpu-runtime:install_pinned_ng
 LABEL maintainer="sdpdev+katsdpimager@ska.ac.za"
 
 # ffmpeg is linked against libx264

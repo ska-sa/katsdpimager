@@ -4,7 +4,7 @@
 astropy
 h5py
 katdal
-katsdpsigproc @ git+https://github.com/ska-sa/katsdpsigproc
+katsdpsigproc @ git+https://github.com/ska-sa/katsdpsigproc@install_pinned_ng
 nose
 numpy
 progress
