@@ -16,7 +16,7 @@ import logging
 
 import numpy as np
 import numba
-import pkg_resources
+import importlib.resources
 from astropy import units
 from katsdpsigproc import accel, tune
 
@@ -61,7 +61,7 @@ def _extract_sky_model(image_parameters, grid_parameters, model, phase_centre):
     # I'm not sure that this is mathematically defensible, but the results
     # look good.
     taper = np.sinc(lmn[:, 0:2] / float(ip.image_size * grid_parameters.fixed.oversample))
-    flux *= np.product(taper, axis=1, keepdims=True)
+    flux *= np.prod(taper, axis=1, keepdims=True)
 
     # For each image polarization, find the corresponding index in IQUV
     # for advanced indexing.
@@ -183,7 +183,7 @@ class PredictTemplate:
         }
         self.program = accel.build(
             context, 'imager_kernels/predict.mako', params,
-            extra_dirs=[pkg_resources.resource_filename(__name__, '')])
+            extra_dirs=[str(importlib.resources.files(__name__.split('.')[0]))])
 
     @classmethod
     @tune.autotuner(test={'wgs': 128})

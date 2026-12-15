@@ -10,7 +10,7 @@ import xml.sax.saxutils
 from datetime import datetime, timezone
 from typing import List, Dict, Tuple, Optional
 
-import pkg_resources
+import importlib.resources
 import jinja2
 import numpy as np
 import katpoint
@@ -244,13 +244,13 @@ class TargetStats:
     def description(self) -> str:
         return self.target.description
 
-    def _add_channel_range(self, fig: bokeh.plotting.Figure) -> None:
+    def _add_channel_range(self, fig: bokeh.plotting.figure) -> None:
         fig.extra_x_ranges = {'channel': self.channel_range}
         fig.add_layout(bokeh.models.LinearAxis(x_range_name='channel', axis_label='Channel'),
                        'above')
 
     @staticmethod
-    def _line_with_markers(fig: bokeh.plotting.Figure, *args, **kwargs) -> None:
+    def _line_with_markers(fig: bokeh.plotting.figure, *args, **kwargs) -> None:
         fig.line(*args, **kwargs)
         if 'line_color' in kwargs:
             kwargs['fill_color'] = kwargs['line_color']
@@ -572,8 +572,9 @@ def write_report(common_stats: CommonStats, target_stats: List[TargetStats],
 
     resources = bokeh.resources.INLINE.render()
     static = {}
-    for f in pkg_resources.resource_listdir('katsdpimager', 'static'):
-        content = pkg_resources.resource_string('katsdpimager', 'static/' + f)
+    static = importlib.resources.files('katsdpimager').joinpath('static')
+    for f in [r.name for r in static.iterdir()]:
+        content = importlib.resources.files('katsdpimager').joinpath('static', f).read_bytes()
         static[f] = content.decode('utf-8')
     context = {
         'common': common_stats,
